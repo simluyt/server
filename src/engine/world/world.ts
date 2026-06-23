@@ -34,6 +34,19 @@ export interface QuadtreeKey {
     actor: Actor;
 }
 
+export interface WorldOptions {
+    startTick?: boolean;
+    loadScenery?: boolean;
+}
+
+function isRegisteredPlayer(player: Player | null): player is Player {
+    return player !== null;
+}
+
+function isRegisteredNpc(npc: Npc | null): npc is Npc {
+    return npc !== null;
+}
+
 /**
  * Controls the game world and all entities within it.
  */
@@ -42,8 +55,8 @@ export class World {
     public static readonly MAX_NPCS = 30000;
     public static readonly TICK_LENGTH = 600;
 
-    public readonly playerList: Player[] = new Array(World.MAX_PLAYERS).fill(null);
-    public readonly npcList: Npc[] = new Array(World.MAX_NPCS).fill(null);
+    public readonly playerList: Array<Player | null> = new Array(World.MAX_PLAYERS).fill(null);
+    public readonly npcList: Array<Npc | null> = new Array(World.MAX_NPCS).fill(null);
     public readonly chunkManager: ChunkManager = new ChunkManager();
     public readonly examine: ExamineCache = new ExamineCache();
     public readonly scenerySpawns: LandscapeObject[];
@@ -56,8 +69,8 @@ export class World {
 
     private readonly debugCycleDuration: boolean = process.argv.indexOf('-tickTime') !== -1;
 
-    public constructor() {
-        this.scenerySpawns = parseScenerySpawns();
+    public constructor(options: WorldOptions = {}) {
+        this.scenerySpawns = options.loadScenery === false ? [] : parseScenerySpawns();
         this.playerTree = new Quadtree<QuadtreeKey>({
             width: 10000,
             height: 10000,
@@ -67,7 +80,9 @@ export class World {
             height: 10000,
         });
 
-        this.setupWorldTick();
+        if (options.startTick !== false) {
+            this.setupWorldTick();
+        }
     }
 
     public async startup(): Promise<void> {
@@ -269,7 +284,7 @@ export class World {
 
         logger.info(`Kicking all players...`);
 
-        this.playerList.filter(player => player !== null).forEach(player => player.logout());
+        this.playerList.filter(isRegisteredPlayer).forEach(player => player.logout());
 
         logger.info(`Player data save complete, world is now empty.`);
     }
@@ -284,7 +299,7 @@ export class World {
 
         logger.info(`Saving player data...`);
 
-        this.playerList.filter(player => player !== null).forEach(player => player.save());
+        this.playerList.filter(isRegisteredPlayer).forEach(player => player.save());
 
         logger.info(`Player data saved.`);
     }
@@ -333,7 +348,7 @@ export class World {
      * @param instanceId The NPC's active instance.
      */
     public findNpcsByKey(npcKey: string, instanceId: string = activeWorld.globalInstance.instanceId): Npc[] {
-        return this.npcList.filter(npc => npc && npc.key === npcKey && npc.instanceId === instanceId);
+        return this.npcList.filter((npc): npc is Npc => isRegisteredNpc(npc) && npc.key === npcKey && npc.instanceId === instanceId);
     }
 
     /**
@@ -342,7 +357,7 @@ export class World {
      * @param instanceId The NPC's active instance.
      */
     public findNpcsById(npcId: number, instanceId: string = activeWorld.globalInstance.instanceId): Npc[] {
-        return this.npcList.filter(npc => npc && npc.id === npcId && npc.instanceId === instanceId);
+        return this.npcList.filter((npc): npc is Npc => isRegisteredNpc(npc) && npc.id === npcId && npc.instanceId === instanceId);
     }
 
     /**
@@ -350,7 +365,7 @@ export class World {
      * @param instanceId The NPC's active instance.
      */
     public findNpcsByInstance(instanceId: string): Npc[] {
-        return this.npcList.filter(npc => npc && npc.instanceId === instanceId);
+        return this.npcList.filter((npc): npc is Npc => isRegisteredNpc(npc) && npc.instanceId === instanceId);
     }
 
     /**
@@ -495,7 +510,7 @@ export class World {
 
         this.scheduler.tick();
 
-        const activePlayers: Player[] = this.playerList.filter(player => player !== null);
+        const activePlayers: Player[] = this.playerList.filter(isRegisteredPlayer);
 
         if (activePlayers.length === 0) {
             return Promise.resolve().then(() => {
@@ -503,7 +518,7 @@ export class World {
             });
         }
 
-        const activeNpcs: Npc[] = this.npcList.filter(npc => npc !== null);
+        const activeNpcs: Npc[] = this.npcList.filter(isRegisteredNpc);
 
         await Promise.all([...activePlayers.map(async player => player.tick()), ...activeNpcs.map(async npc => npc.tick())]);
         await Promise.all(activePlayers.map(async player => player.update()));
@@ -544,13 +559,13 @@ export class World {
 
     public findPlayer(playerUsername: string): Player | null {
         playerUsername = playerUsername.toLowerCase();
-        return this.playerList?.find(p => Boolean(p) && p.username.toLowerCase() === playerUsername) || null;
+        return this.playerList?.find((p): p is Player => isRegisteredPlayer(p) && p.username.toLowerCase() === playerUsername) || null;
     }
 
     public playerOnline(player: Player | string): boolean {
         if (typeof player === 'string') {
             player = player.toLowerCase();
-            return this.playerList.findIndex(p => Boolean(p) && p.username.toLowerCase() === player) !== -1;
+            return this.playerList.findIndex(p => isRegisteredPlayer(p) && p.username.toLowerCase() === player) !== -1;
         } else {
             const foundPlayer = this.playerList[player.worldIndex];
             if (!foundPlayer) {
@@ -588,7 +603,7 @@ export class World {
      * @param player The player to remove from the world list.
      */
     public deregisterPlayer(player: Player): void {
-        delete this.playerList[player.worldIndex];
+        this.playerList[player.worldIndex] = null;
     }
 
     public npcExists(npc: Npc): boolean {
@@ -620,6 +635,6 @@ export class World {
 
     public deregisterNpc(npc: Npc): void {
         npc.exists = false;
-        delete this.npcList[npc.worldIndex];
+        this.npcList[npc.worldIndex] = null;
     }
 }

@@ -7,6 +7,10 @@ export enum PrivateChatMode {
     OFF = 2,
 }
 
+function isOnlinePlayer(player: Player | null): player is Player {
+    return player !== null;
+}
+
 export class PrivateMessaging {
     public static friendAdded(player: Player, friendName: string): void {
         friendName = friendName.toLowerCase();
@@ -33,7 +37,9 @@ export class PrivateMessaging {
     public static updateFriendsList(player: Player): void {
         const friends = player.friendsList;
         if (friends && friends.length !== 0) {
-            const onlineFriends = activeWorld.playerList.filter(p => p && friends.indexOf(p.username.toLowerCase()) !== -1);
+            const onlineFriends = activeWorld.playerList.filter(
+                (p): p is Player => isOnlinePlayer(p) && friends.indexOf(p.username.toLowerCase()) !== -1,
+            );
 
             friends.forEach(friendName => {
                 const friend = onlineFriends.find(p => p.username.toLowerCase() === friendName);
@@ -65,7 +71,9 @@ export class PrivateMessaging {
         const playerFriendsList = player.friendsList || [];
 
         if (playerPrivateChatMode !== PrivateChatMode.OFF || updating) {
-            const otherPlayers = activeWorld.playerList.filter(p => p && p.friendsList.indexOf(playerName) !== -1);
+            const otherPlayers = activeWorld.playerList.filter(
+                (p): p is Player => isOnlinePlayer(p) && p.friendsList.indexOf(playerName) !== -1,
+            );
             if (otherPlayers && otherPlayers.length !== 0) {
                 otherPlayers.forEach(otherPlayer => {
                     let worldId = playerPrivateChatMode === PrivateChatMode.OFF ? 0 : 1;

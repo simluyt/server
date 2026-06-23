@@ -27,20 +27,17 @@
         "format:fix": "biome format --write",
         "fin": "npm run typecheck && npm run lint:fin && npm run format:fin && npm run test:fin",
         "test": "jest",
+        "test:ci": "jest --runInBand",
         "test:fin": "jest --silent --reporters=\"summary\"",
+        "test:pipeline": "npm run typecheck && npm run lint && npm run test:ci && npm run build",
+        "test:state": "jest --runInBand src/engine/testing --coverage=false",
         "typecheck": "tsc -p ./ --noEmit"
     },
     "repository": {
         "type": "git",
         "url": "git+ssh://git@github.com/runejs/server.git"
     },
-    "keywords": [
-        "runejs",
-        "runescape",
-        "typescript",
-        "game server",
-        "game engine"
-    ],
+    "keywords": ["runejs", "runescape", "typescript", "game server", "game engine"],
     "author": "Tynarus",
     "license": "GPL-3.0",
     "bugs": {
