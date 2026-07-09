@@ -105,13 +105,29 @@ The reward table lives in `src/plugins/skills/motherlode/motherlode-data.ts`; th
 
 The agility plugin is data-driven: object IDs, option names, level requirements, XP, animation, offset, and message live in `src/plugins/skills/agility/agility-course-data.ts`.
 
-Spawnable obstacle tests:
+Debug rooftop course:
+
+- `::roofcourse` spawns a five-obstacle rooftop-style course around your current tile and resets course progress.
+- `::roofstate` prints the active course key, next expected step, and completed laps.
+- `::roofreset` clears active course progress.
+
+Use the spawned objects in order:
+
+1. crumbling wall: `Climb-over`
+2. log balance: `Walk-across`
+3. balancing rope: `Walk-on`
+4. balancing ledge: `Walk-across`
+5. tree branch: `Climb-down`
+
+The final obstacle awards lap bonus XP and resets the course to step 0. The spawned course uses existing build-435 agility assets, so it is rooftop-inspired rather than a new cache-backed OSRS rooftop map.
+
+Standalone obstacle tests:
 
 - `::scene 9300` spawns a fence. Use `Jump-over`.
 - `::scene 12982` spawns a stile. Use `Climb-over`.
 - `::scene 4918` spawns a mine cart. Use `Climb over`.
 
-Add rooftop agility by extending the obstacle data with real rooftop object IDs and replacing simple offsets with per-obstacle target coordinates or course-step checks when needed.
+Add a real rooftop course by extending `AGILITY_OBSTACLES` and `AGILITY_COURSES` with the real object IDs, spawn layout, per-step movement offsets, and lap reward.
 
 ## What belongs server-side
 
