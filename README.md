@@ -40,12 +40,16 @@ Before running these commands, you must:
 1. have [NodeJS **version 24 or higher**](https://nodejs.org/en/) installed on your machine
 2. run `npm install` from the root of this project
 
+For content work, see the [content development runbook](docs/content-development.md). The shortest local loop is `npm run content:check` before pushing and `npm run content:dev` when you want the full update/login/game stack with build watching.
+
 * `npm run game` Launches the game server by itself without building
 * `npm run game:dev` Builds and launches the game server by itself in watch mode
 * `npm run login` Launches the login server by itself without building
 * `npm run update` Launches the update server by itself without building
 * `npm run infra` Launches both the login and update server without building
 * `npm run standalone` Launches all three servers concurrently without building
+* `npm run content:dev` Builds, watches, and launches the full content-development stack
+* `npm run content:check` Runs the dedicated content testing pipeline
 * `npm run build:watch` Builds the application and watches for changes
 * `npm run build` Builds the application
 * `npm run lint` Runs Biome in linting mode, use `lint:fix` to autofix

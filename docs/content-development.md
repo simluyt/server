@@ -1,0 +1,129 @@
+# Content development runbook
+
+This fork is set up for fast server-side content iteration: keep the pipeline green, run the local server stack, jump a character to exact test spots, and build new gameplay around existing cache assets.
+
+## Check content changes
+
+Run the dedicated gate before pushing content work:
+
+```sh
+npm run content:check
+```
+
+That runs TypeScript, Biome lint, Jest in-band, and the production build. The same command is used by `.github/workflows/testing.yml`.
+
+For state-only tests, use the lightweight harness:
+
+```ts
+import { createTestingStatePipeline } from '@engine/testing';
+
+const pipeline = createTestingStatePipeline({
+    players: [{ username: 'tester', position: { x: 3222, y: 3222, level: 0 } }],
+});
+
+pipeline.snapshot('spawn');
+pipeline.movePlayer('tester', { x: 3748, y: 5666, level: 0 });
+pipeline.restore('spawn');
+```
+
+Use that harness when a test needs player, NPC, inventory, metadata, or position state without sockets, cache parsing, or the live world tick.
+
+## Run the local server
+
+Requirements:
+
+- Node.js 24 or newer.
+- `npm install` or `npm ci` has been run.
+- `cache/` contains the build 435 cache files.
+- `config/server-config.json` exists if you need custom ports, RSA keys, or save paths. Start from `config/server-config.example.json`.
+- The #435 client points at the login/update/game ports used by your config.
+
+Use the full content-dev stack while editing plugins:
+
+```sh
+npm run content:dev
+```
+
+That builds once, starts the build watcher, starts the update server, starts the login server, and starts the game server. Default ports from the example config are:
+
+- update: `43592`
+- login: `43591`
+- game: `43594`
+
+For a built stack without the source watcher:
+
+```sh
+npm run build
+npm run standalone
+```
+
+For Docker:
+
+```sh
+docker-compose build
+docker-compose up
+```
+
+## Jump to exact player state
+
+The debug position commands persist through `player.savedMetadata`, so they survive logout.
+
+Useful commands:
+
+- `::pos` prints the current position.
+- `::tele 3222 3222 0` teleports directly to a coordinate.
+- `::markspot mlm` saves the current coordinate as `mlm`.
+- `::spot mlm` teleports back to that saved spot.
+- `::spots` lists saved spots.
+- `::delspot mlm` deletes a saved spot.
+- `::setloginspot` makes the current coordinate the automatic login spot.
+- `::loginspotat 3748 5666 0` sets an automatic login spot by coordinate.
+- `::gotologinspot` jumps to the saved login spot immediately.
+- `::clearloginspot` disables automatic login teleporting.
+
+Use `::setloginspot` before logging out when you want the next login to land exactly at a content test location.
+
+## Motherlode test slice
+
+The first Motherlode-style loop is server-side and reusable. It uses existing assets, with clay temporarily standing in for pay-dirt because this repo does not yet define a real pay-dirt item.
+
+Command loop:
+
+- `::mlkit` gives a bronze pickaxe if needed.
+- `::mlmine 5` mines up to five pay-dirt placeholders.
+- `::mlwash` washes pay-dirt placeholders into weighted ores.
+- `::mlstate` prints current pay-dirt count.
+
+Spawnable object loop:
+
+- `::scene 4976` spawns a mineral vein. Use its `Mine` option.
+- `::scene 2719` spawns hopper controls. Use its `Operate` option to wash inventory pay-dirt.
+
+The reward table lives in `src/plugins/skills/motherlode/motherlode-data.ts`; the hook and commands live in `src/plugins/skills/motherlode/motherlode.plugin.ts`.
+
+## Agility test slice
+
+The agility plugin is data-driven: object IDs, option names, level requirements, XP, animation, offset, and message live in `src/plugins/skills/agility/agility-course-data.ts`.
+
+Spawnable obstacle tests:
+
+- `::scene 9300` spawns a fence. Use `Jump-over`.
+- `::scene 12982` spawns a stile. Use `Climb-over`.
+- `::scene 4918` spawns a mine cart. Use `Climb over`.
+
+Add rooftop agility by extending the obstacle data with real rooftop object IDs and replacing simple offsets with per-obstacle target coordinates or course-step checks when needed.
+
+## What belongs server-side
+
+Server-side content is what this repo can add safely today:
+
+- object, NPC, item, button, and command hooks in `src/plugins/`
+- skill logic, XP, rewards, requirements, inventory changes, and metadata
+- world, player, NPC, and item state used by tests
+- spawn config and item/NPC config that reference existing cache IDs
+
+Client/cache work is separate:
+
+- new models, map edits, animations, sprites, and item/object definitions require a cache or client asset workflow
+- until that exists, prefer reusing known cache object IDs and item IDs
+- do not add duplicate item configs for an existing `game_id`; the config loader maps by game ID and duplicates can override each other

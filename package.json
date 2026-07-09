@@ -11,6 +11,8 @@
         "start:update": "node --max-old-space-size=1024 dist/server/runner.js -- -update",
         "start:infra": "concurrently \"npm run start:update\" \"npm run start:login\"",
         "start:standalone": "concurrently \"npm run start:infra\" \"npm run start:game\"",
+        "content:dev": "npm run start",
+        "content:check": "npm run test:pipeline",
         "game": "npm run start:game",
         "game:dev": "npm run start:game:dev",
         "login": "npm run start:login",
