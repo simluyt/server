@@ -83,21 +83,33 @@ Useful commands:
 
 Use `::setloginspot` before logging out when you want the next login to land exactly at a content test location.
 
-## Motherlode test slice
+## Motherlode MVP slice
 
-The first Motherlode-style loop is server-side and reusable. It uses existing assets, with clay temporarily standing in for pay-dirt because this repo does not yet define a real pay-dirt item.
+The first Motherlode-style loop is server-side and reusable. It uses existing assets, with clay temporarily standing in for pay-dirt because this repo does not yet define a real pay-dirt item. Hopper and ore sack state are stored on the player in saved metadata.
 
 Command loop:
 
 - `::mlkit` gives a bronze pickaxe if needed.
+- `::mlarea` spawns a small test mine around your current tile and resets Motherlode state.
 - `::mlmine 5` mines up to five pay-dirt placeholders.
-- `::mlwash` washes pay-dirt placeholders into weighted ores.
-- `::mlstate` prints current pay-dirt count.
+- `::mldeposit` moves inventory pay-dirt into the hopper.
+- `::mlwash` processes hopper pay-dirt into weighted ores held in the ore sack.
+- `::mlcollect` collects as many sack ores as your inventory can hold.
+- `::mlstate` prints inventory pay-dirt, hopper count, and sack count.
+- `::mlreset` clears hopper and sack state.
 
 Spawnable object loop:
 
-- `::scene 4976` spawns a mineral vein. Use its `Mine` option.
-- `::scene 2719` spawns hopper controls. Use its `Operate` option to wash inventory pay-dirt.
+- `::mlarea` spawns mineral veins, hopper controls, and a sack together.
+- use `Mine` on mineral veins to gather pay-dirt placeholders.
+- use `Operate` on hopper controls to deposit inventory pay-dirt and process hopper pay-dirt into the sack.
+- use `Search` on sacks to collect processed ores.
+
+Manual object IDs:
+
+- `::scene 4976` spawns a mineral vein.
+- `::scene 2719` spawns hopper controls.
+- `::scene 365` spawns sacks.
 
 The reward table lives in `src/plugins/skills/motherlode/motherlode-data.ts`; the hook and commands live in `src/plugins/skills/motherlode/motherlode.plugin.ts`.
 
