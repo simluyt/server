@@ -10,7 +10,15 @@ Run the dedicated gate before pushing content work:
 npm run content:check
 ```
 
-That runs TypeScript, Biome lint, Jest in-band, and the production build. The same command is used by `.github/workflows/testing.yml`.
+That runs TypeScript, Biome lint, Jest in-band, the production build, and a runtime smoke test. The smoke test launches the update, login, and game servers, verifies that all three configured ports accept connections, and then shuts the processes down. The same command is used by `.github/workflows/testing.yml`.
+
+To rerun only the runtime check after a successful build:
+
+```sh
+npm run test:smoke
+```
+
+GitHub Actions runs the pipeline automatically for every pull request and for pushes to `master`, `develop`, `feature/**`, and `codex/**`. You can also open the repository's Actions tab, choose **Testing Pipeline**, and use **Run workflow** for an on-demand test.
 
 For state-only tests, use the lightweight harness:
 
