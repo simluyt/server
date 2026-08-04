@@ -91,6 +91,25 @@ Useful commands:
 
 Use `::setloginspot` before logging out when you want the next login to land exactly at a content test location.
 
+## Load complete developer scenarios
+
+Named scenarios prepare the character and nearby test objects in one command:
+
+- `::devload motherlode` resets the Motherlode state, sets Mining to 30, gives a bronze pickaxe, and spawns the test mine.
+- `::devload rooftop` resets rooftop progress, sets Agility to 1, and spawns the debug course.
+- `::devscenarios` lists the available built-in scenarios.
+
+The scenario is anchored at the current tile by default. Save a spot with the scenario name to make that location repeatable, for example `::markspot motherlode`, or provide coordinates directly with `::devload motherlode 3222 3222 0`.
+
+Loading a scenario automatically saves the current character as `before-devload`. Restore it with `::devrestore`, or manage named full-player snapshots with:
+
+- `::devsave name` saves position, inventory, equipment, skills, saved metadata, and session metadata.
+- `::devrestore name` restores that state and removes scenery from the active developer scenario.
+- `::devsnapshots` lists snapshots.
+- `::devdelsnapshot name` deletes a snapshot.
+
+Snapshots are stored with the player save and are limited to 20 per character. Dynamically spawned scenery is not serialized into a snapshot; built-in scenarios recreate their own scenery when loaded.
+
 ## Motherlode MVP slice
 
 The first Motherlode-style loop is server-side and reusable. It uses existing assets, with clay temporarily standing in for pay-dirt because this repo does not yet define a real pay-dirt item. Hopper and ore sack state are stored on the player in saved metadata.
