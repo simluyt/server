@@ -1,6 +1,6 @@
-import { sep } from 'path';
 import { loadGameConfigurations } from '@engine/config/config-handler';
 import { loadPackets } from '@engine/net/inbound-packet-handler';
+import { findContentCacheKeys } from '@engine/plugins/content-cache';
 import { loadPlugins } from '@engine/plugins/loader';
 import type { Player } from '@engine/world/actor/player/player';
 import { logger } from '@runejs/common';
@@ -11,52 +11,15 @@ export const reloadContent = async (player: Player, isConsole: boolean = false) 
     player.sendLogMessage(' ', isConsole);
     player.sendLogMessage('Deleting content cache...', isConsole);
 
-    const includeList = ['plugins'].map(p => sep + p + sep);
-
-    const ignoreList = ['node_modules', 'engine', 'server'].map(p => sep + p + sep);
-
-    const pluginCache: string[] = [];
-    const cacheKeys = Object.keys(require.cache);
-
-    // Delete node cache for all the old JS plugins
-    cacheLoop: for (const cacheKey of cacheKeys) {
-        const cachedItem = require.cache[cacheKey];
-
-        if (!cachedItem) {
-            continue;
-        }
-
-        const path = typeof cachedItem === 'string' ? cachedItem : cachedItem?.path;
-
-        if (!path) {
-            continue;
-        }
-
-        for (const ignoreItem of ignoreList) {
-            if (path.indexOf(ignoreItem) !== -1) {
-                continue cacheLoop;
-            }
-        }
-
-        let includePath = false;
-
-        for (const includeItem of includeList) {
-            if (path.indexOf(includeItem) !== -1) {
-                includePath = true;
-                break;
-            }
-        }
-
-        if (includePath) {
-            pluginCache.push(cacheKey);
-        }
-    }
-
-    console.log(pluginCache);
+    const pluginCache = findContentCacheKeys(
+        Object.keys(require.cache).map(key => ({ key, path: require.cache[key]?.path })),
+    );
 
     for (const key of pluginCache) {
-        delete require.cache[require.resolve(key)];
+        delete require.cache[key];
     }
+
+    player.sendLogMessage(`Cleared ${pluginCache.length} compiled content modules.`, isConsole);
 
     try {
         player.sendLogMessage('Reloading plugins...', isConsole);
