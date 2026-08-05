@@ -1,4 +1,11 @@
-import { DEV_SCENARIOS, MAX_DEV_SNAPSHOTS, findDevScenario, readDevPlayerSnapshot, readDevSnapshots } from './dev-scenario-data';
+import {
+    DEV_SCENARIOS,
+    MAX_DEV_SNAPSHOTS,
+    findDevScenario,
+    readDevPlayerSnapshot,
+    readDevSnapshots,
+    resolveDevScenarioPosition,
+} from './dev-scenario-data';
 
 const validSnapshot = {
     version: 1,
@@ -24,6 +31,27 @@ describe('dev scenarios', () => {
             expect(scenario.spawns.length).toBeGreaterThan(0);
             expect(scenario.skills.length).toBeGreaterThan(0);
         });
+    });
+
+    it('teleports a built-in scenario to its deterministic default position', () => {
+        const scenario = findDevScenario('motherlode');
+        expect(scenario).not.toBeNull();
+
+        expect(resolveDevScenarioPosition(scenario!, { x: 3231, y: 3239, level: 0 }, null, null)).toEqual({
+            x: 3222,
+            y: 3222,
+            level: 0,
+        });
+    });
+
+    it('prefers explicit coordinates, then a saved scenario spot, over the built-in position', () => {
+        const scenario = findDevScenario('motherlode')!;
+        const current = { x: 3231, y: 3239, level: 0 };
+        const saved = { x: 3100, y: 3101, level: 1 };
+        const explicit = { x: 3000, y: 3001, level: 2 };
+
+        expect(resolveDevScenarioPosition(scenario, current, saved, null)).toEqual(saved);
+        expect(resolveDevScenarioPosition(scenario, current, saved, explicit)).toEqual(explicit);
     });
 });
 

@@ -14,6 +14,7 @@ import {
     cloneDevState,
     findDevScenario,
     readDevSnapshots,
+    resolveDevScenarioPosition,
 } from './dev-scenario-data';
 
 const DEV_SCENARIO_SCENERY_KEY = 'devScenarioScenery';
@@ -83,15 +84,15 @@ function restoreSnapshot(player: Player, snapshot: DevPlayerSnapshot): void {
 }
 
 function resolveScenarioPosition(player: Player, scenario: DevScenarioDefinition, x: number, y: number, level: number): Position {
-    if (x >= 0 && y >= 0) {
-        return new Position(Math.trunc(x), Math.trunc(y), level >= 0 ? Math.trunc(level) : player.position.level);
-    }
-
     const spots = player.savedMetadata[DEV_SPOTS_METADATA_KEY];
     const savedPosition = spots && typeof spots === 'object' && !Array.isArray(spots) ? readDevPosition(spots[scenario.key]) : null;
-    return savedPosition
-        ? new Position(savedPosition.x, savedPosition.y, savedPosition.level)
-        : new Position(player.position.x, player.position.y, player.position.level);
+    const resolved = resolveDevScenarioPosition(
+        scenario,
+        { x: player.position.x, y: player.position.y, level: player.position.level },
+        savedPosition,
+        x >= 0 && y >= 0 ? { x: Math.trunc(x), y: Math.trunc(y), level: level >= 0 ? Math.trunc(level) : player.position.level } : null,
+    );
+    return new Position(resolved.x, resolved.y, resolved.level);
 }
 
 function spawnScenarioScenery(player: Player, scenario: DevScenarioDefinition, base: Position): LandscapeObject[] {

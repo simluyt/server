@@ -15,6 +15,7 @@ export interface DevScenarioDefinition {
     key: string;
     aliases: string[];
     name: string;
+    defaultPosition?: DevPositionSnapshot;
     inventory: Item[];
     skills: Array<{ skill: SkillName; level: number }>;
     savedMetadata: Record<string, unknown>;
@@ -47,6 +48,7 @@ export const DEV_SCENARIOS: DevScenarioDefinition[] = [
         key: 'motherlode',
         aliases: ['mlm'],
         name: 'Motherlode Mine MVP',
+        defaultPosition: { x: 3222, y: 3222, level: 0 },
         inventory: [{ itemId: 1265, amount: 1 }],
         skills: [{ skill: 'mining', level: 30 }],
         savedMetadata: { motherlode: createMotherlodeState() },
@@ -57,6 +59,7 @@ export const DEV_SCENARIOS: DevScenarioDefinition[] = [
         key: 'rooftop',
         aliases: ['agility', 'roof'],
         name: rooftopCourse.name,
+        defaultPosition: { x: 3211, y: 3245, level: 0 },
         inventory: [],
         skills: [{ skill: 'agility', level: 1 }],
         savedMetadata: {},
@@ -81,6 +84,15 @@ export function findDevScenario(value: unknown): DevScenarioDefinition | null {
 
     const key = value.trim().toLowerCase();
     return DEV_SCENARIOS.find(scenario => scenario.key === key || scenario.aliases.includes(key)) || null;
+}
+
+export function resolveDevScenarioPosition(
+    scenario: DevScenarioDefinition,
+    currentPosition: DevPositionSnapshot,
+    savedPosition: DevPositionSnapshot | null,
+    explicitPosition: DevPositionSnapshot | null,
+): DevPositionSnapshot {
+    return explicitPosition || savedPosition || scenario.defaultPosition || currentPosition;
 }
 
 export function cloneDevState<T>(value: T): T {

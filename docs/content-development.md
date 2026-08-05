@@ -99,7 +99,7 @@ Named scenarios prepare the character and nearby test objects in one command:
 - `::devload rooftop` resets rooftop progress, sets Agility to 1, and spawns the debug course.
 - `::devscenarios` lists the available built-in scenarios.
 
-The scenario is anchored at the current tile by default. Save a spot with the scenario name to make that location repeatable, for example `::markspot motherlode`, or provide coordinates directly with `::devload motherlode 3222 3222 0`.
+Each built-in scenario has a deterministic default location. `motherlode` loads at `3222, 3222, 0`, while `rooftop` loads at `3211, 3245, 0`. Override the default by saving a spot with the scenario name, for example `::markspot motherlode`, or provide coordinates directly with `::devload motherlode 3200 3200 0`.
 
 Loading a scenario automatically saves the current character as `before-devload`. Restore it with `::devrestore`, or manage named full-player snapshots with:
 
